@@ -27,13 +27,11 @@ jobs:
           set -e
           echo "endore.xyz" > site/CNAME
           printf '%s' 'google-site-verification: google4ece0788403b39ca.html' > site/google4ece0788403b39ca.html
-          echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://endore.xyz/</loc></url></urlset>' > site/sitemap.xml
           curl -sSL -o site/UPSTREAM-LICENSE.txt "https://raw.githubusercontent.com/mermaid-js/mermaid-live-editor/master/LICENSE"
           cat > site/NOTICE.txt <<'EOF'
           endore.xyz is a free hosted instance of the Mermaid Live Editor (https://github.com/mermaid-js/mermaid-live-editor), released under the MIT License. This site is not affiliated with or endorsed by the project authors.
           EOF
           python3 - <<'PYEOF'
-          import io
           p = "site/index.html"
           s = open(p, encoding="utf-8", errors="ignore").read()
           badge = '<div style="position:fixed;bottom:0;left:0;right:0;z-index:2147483647;background:#111;color:#eee;font:13px sans-serif;padding:4px 10px;text-align:center">Free hosted instance of <a style="color:#9cf" href="https://github.com/mermaid-js/mermaid-live-editor">Mermaid Live Editor</a> (MIT). Not affiliated with the project authors.</div>'
@@ -44,7 +42,11 @@ jobs:
         run: |
           set -e
           cp article-desk-gadgets.html site/desk-gadgets.html
-          echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://endore.xyz/</loc></url><url><loc>https://endore.xyz/desk-gadgets.html</loc></url></urlset>' > site/sitemap.xml
+      - name: Write robots.txt and sitemap.xml
+        run: |
+          set -e
+          printf 'User-agent: *\nAllow: /\n\nSitemap: https://endore.xyz/sitemap.xml\n' > site/robots.txt
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://endore.xyz/</loc></url><url><loc>https://endore.xyz/desk-gadgets.html</loc></url></urlset>' > site/sitemap.xml
       - uses: actions/configure-pages@v5
         with:
           enablement: true
